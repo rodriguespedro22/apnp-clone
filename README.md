@@ -1,6 +1,6 @@
 # Moodle Câmpus: clone do APNP
 
-**Integrante(s):** _preencher nome completo e matrícula_
+**Integrante:** Pedro Rodrigues · matrícula: _preencher_
 **Disciplinas:** Desenvolvimento Back-end II e Desenvolvimento Front-end III (TSI-4AN, 2026.2, IFSul Charqueadas)
 
 > A professora autorizou usar o mesmo projeto nas duas disciplinas, desde que cada uma tenha todos os seus requisitos atendidos. As tabelas da seção [Mapa de requisitos](#mapa-de-requisitos) mostram onde cada um está.
