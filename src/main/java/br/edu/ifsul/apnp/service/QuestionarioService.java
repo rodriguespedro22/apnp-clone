@@ -122,8 +122,12 @@ public class QuestionarioService {
     public ResumoResponse resumo(Long questionarioId) {
         Questionario q = questionario(questionarioId);
         Usuario u = acesso.atual();
-        acesso.exigirMatriculado(cursoId(q));
-        List<Tentativa> minhas = tentativas.findByQuestionarioIdAndAlunoIdOrderByNumero(q.getId(), u.getId());
+        List<Tentativa> minhas0 = tentativas.findByQuestionarioIdAndAlunoIdOrderByNumero(q.getId(), u.getId());
+        if (acesso.exigirMatriculado(cursoId(q)) == PapelCurso.ALUNO && minhas0.isEmpty()
+                && !AtividadeService.liberadaParaAluno(q, agora())) {
+            throw new AcessoNegadoException("Esta atividade não está disponível");
+        }
+        List<Tentativa> minhas = minhas0;
         BigDecimal melhor = minhas.stream().map(Tentativa::getNota).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
         Long emAndamento = minhas.stream().filter(t -> t.getEstado() == EstadoTentativa.EM_ANDAMENTO).map(Tentativa::getId).findFirst().orElse(null);
         String motivo = motivoBloqueio(q, minhas.size(), emAndamento != null);
@@ -136,7 +140,7 @@ public class QuestionarioService {
         if (emAndamento) {
             return null;
         }
-        if (!q.isVisivel() || !q.estaNaJanela(agora()) || !q.abertoEm(agora())) {
+        if (!AtividadeService.liberadaParaAluno(q, agora()) || !q.abertoEm(agora())) {
             return "Este questionário não está disponível no momento";
         }
         if (q.getQuestoes().isEmpty()) {

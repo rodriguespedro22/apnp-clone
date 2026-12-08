@@ -168,4 +168,13 @@ class QuestionarioServiceTest {
         assertEquals(List.of("Verdadeiro", "Falso"), r.alternativas().stream().map(AlternativaDto::texto).toList());
         assertNotNull(r.id());
     }
+
+    @Test
+    void aluno_resumoDeQuestionarioOculto_403() {
+        Sessao.como(cenario.prof);
+        Long q = atividades.criar(cenario.secaoId, AtividadeRequest.builder().tipo("QUESTIONARIO").titulo("Oculto").visivel(false)
+                .notaMaxima(new BigDecimal("10")).build()).id();
+        Sessao.como(aluno);
+        assertThrows(br.edu.ifsul.apnp.exception.AcessoNegadoException.class, () -> service.resumo(q));
+    }
 }

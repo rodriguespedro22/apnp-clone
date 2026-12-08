@@ -27,6 +27,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import br.edu.ifsul.apnp.entity.ArquivoArmazenado;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -42,6 +43,7 @@ class AtividadeVisibilidadeTest {
     @Autowired SecaoService secoes;
     @Autowired AtividadeService atividades;
     @Autowired DadosTeste dados;
+    @Autowired ArquivoService arquivos;
 
     Usuario prof;
     Usuario aluno;
@@ -186,5 +188,32 @@ class AtividadeVisibilidadeTest {
     void excluirSecaoGeral_409() {
         Long geral = conteudo().get(0).id();
         assertThrows(RegraDeNegocioException.class, () -> secoes.excluir(geral));
+    }
+
+    @Test
+    void aluno_naoRecebeDescricao_deAtividadeForaDaJanela() {
+        atividades.criar(secaoId, AtividadeRequest.builder().tipo("LINK").titulo("Prova 2").visivel(true)
+                .descricaoHtml("<p>Questões da prova</p>").disponivelDe(LocalDateTime.now().plusDays(1))
+                .url("https://exemplo.com").build());
+        AtividadeResponse a = doAluno().stream().filter(x -> x.titulo().equals("Prova 2")).findFirst().orElseThrow();
+        assertEquals(null, a.descricaoHtml());
+    }
+
+    @Test
+    void aluno_naoBaixaArquivoDeRecursoOculto_403() {
+        ArquivoArmazenado f = arquivos.salvarBytes("gabarito.pdf", "application/pdf", new byte[] {1, 2, 3}, prof);
+        atividades.criar(secaoId, AtividadeRequest.builder().tipo("ARQUIVO").titulo("Gabarito").visivel(false)
+                .arquivoId(f.getId()).build());
+        Sessao.como(aluno);
+        assertThrows(AcessoNegadoException.class, () -> arquivos.paraDownload(f.getId()));
+    }
+
+    @Test
+    void aluno_baixaArquivoDeRecursoLiberado() {
+        ArquivoArmazenado f = arquivos.salvarBytes("aula.pdf", "application/pdf", new byte[] {1, 2, 3}, prof);
+        atividades.criar(secaoId, AtividadeRequest.builder().tipo("ARQUIVO").titulo("Aula").visivel(true)
+                .arquivoId(f.getId()).build());
+        Sessao.como(aluno);
+        assertEquals(f.getId(), arquivos.paraDownload(f.getId()).getId());
     }
 }

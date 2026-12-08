@@ -2,6 +2,7 @@ import { api, ErroApi } from '../api/ApiClient.js';
 import { CONFIG } from '../config.js';
 import { Modal } from '../componentes/Modal.js';
 import { el } from '../util/dom.js';
+import { caminhoInterno } from '../util/redirecionamento.js';
 
 // Requisito 5 (Front-end III): eventos da página de login.
 const form = document.querySelector('#login');
@@ -11,8 +12,8 @@ const botao = document.querySelector('#loginbtn');
 
 function destino() {
     const voltar = new URLSearchParams(location.search).get('voltar');
-    // Só aceita caminhos internos, para não virar redirecionamento aberto.
-    return voltar && voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : CONFIG.paginaInicial;
+    // Só aceita caminhos da mesma origem, para não virar redirecionamento aberto.
+    return caminhoInterno(voltar, location.origin) ?? CONFIG.paginaInicial;
 }
 
 function mostrarErro(texto) {

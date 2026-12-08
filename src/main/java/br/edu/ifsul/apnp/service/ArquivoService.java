@@ -14,6 +14,8 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import br.edu.ifsul.apnp.entity.Arquivo;
+import br.edu.ifsul.apnp.entity.enums.PapelCurso;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -98,11 +100,15 @@ public class ArquivoService {
                 || (a.getEnviadoPor() != null && a.getEnviadoPor().getId().equals(u.getId()))) {
             return true;
         }
-        List<Long> cursosRecurso = em.createQuery(
-                "select r.secao.curso.id from Arquivo r where r.arquivo.id = :id", Long.class)
+        // Recurso "Arquivo": professor do curso sempre; aluno só se algum recurso que aponta para o arquivo estiver liberado.
+        List<Arquivo> recursos = em.createQuery("select r from Arquivo r where r.arquivo.id = :id", Arquivo.class)
                 .setParameter("id", a.getId()).getResultList();
-        if (cursosRecurso.stream().anyMatch(c -> acesso.papelNoCurso(c) != null)) {
-            return true;
+        LocalDateTime agora = LocalDateTime.now(clock);
+        for (Arquivo r : recursos) {
+            PapelCurso papel = acesso.papelNoCurso(r.getSecao().getCurso().getId());
+            if (papel == PapelCurso.PROFESSOR || (papel == PapelCurso.ALUNO && AtividadeService.liberadaParaAluno(r, agora))) {
+                return true;
+            }
         }
         List<Long> cursosEnvio = em.createQuery(
                 "select e.tarefa.secao.curso.id from Envio e join e.arquivos f where f.id = :id", Long.class)

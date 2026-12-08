@@ -111,15 +111,15 @@ public class ForumService {
 
     // ---------- auxiliares ----------
 
-    /** Exige matrícula no curso; aluno não enxerga fórum oculto. */
+    /** Exige matrícula no curso; aluno só acessa fórum liberado (mesma regra de AtividadeService). */
     private Forum forumVisivel(Long id) {
         Atividade a = atividades.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Fórum não encontrado"));
         if (!(a instanceof Forum f)) {
             throw new RecursoNaoEncontradoException("Fórum não encontrado");
         }
         PapelCurso papel = acesso.exigirMatriculado(cursoId(f));
-        if (papel == PapelCurso.ALUNO && (!f.isVisivel() || !f.getSecao().isVisivel())) {
-            throw new RecursoNaoEncontradoException("Fórum não encontrado");
+        if (papel == PapelCurso.ALUNO && !AtividadeService.liberadaParaAluno(f, LocalDateTime.now(clock))) {
+            throw new AcessoNegadoException("Esta atividade não está disponível");
         }
         return f;
     }

@@ -85,13 +85,16 @@ public class AtividadeService {
         Atividade a = entidade(id);
         PapelCurso papel = acesso.exigirMatriculado(cursoId(a));
         if (papel == PapelCurso.ALUNO) {
-            boolean liberada = a.isVisivel() && a.getSecao().isVisivel() && a.getSecao().getCurso().isVisivel()
-                    && a.estaNaJanela(LocalDateTime.now(clock));
-            if (!liberada) {
+            if (!liberadaParaAluno(a, LocalDateTime.now(clock))) {
                 throw new AcessoNegadoException("Esta atividade não está disponível");
             }
         }
         return a;
+    }
+
+    /** Regra única de acesso do aluno: atividade, seção e curso visíveis e dentro da janela de disponibilidade. */
+    public static boolean liberadaParaAluno(Atividade a, LocalDateTime agora) {
+        return a.isVisivel() && a.getSecao().isVisivel() && a.getSecao().getCurso().isVisivel() && a.estaNaJanela(agora);
     }
 
     public AtividadeResponse criar(Long secaoId, AtividadeRequest r) {
@@ -249,7 +252,7 @@ public class AtividadeService {
         RestricaoResponse restricao = disponivel ? null : new RestricaoResponse(textoRestricao(a));
         Map<String, Object> detalhes = (!disponivel && ocultarSeIndisponivel) ? Map.of() : detalhes(a);
         return new AtividadeResponse(a.getId(), a.getSecao().getId(), cursoId(a), a.tipo(), a.getTitulo(),
-                a.getDescricaoHtml(), a.isVisivel(), a.getDisponivelDe(), a.getDisponivelAte(), disponivel, restricao,
+                (!disponivel && ocultarSeIndisponivel) ? null : a.getDescricaoHtml(), a.isVisivel(), a.getDisponivelDe(), a.getDisponivelAte(), disponivel, restricao,
                 icone(a), detalhes);
     }
 

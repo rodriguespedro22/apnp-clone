@@ -105,4 +105,13 @@ class ForumServiceTest {
         Sessao.como(aluno);
         assertThrows(AcessoNegadoException.class, () -> service.excluir(d.id()));
     }
+
+    @Test
+    void aluno_naoLeForumAntesDaJanela_403() {
+        Sessao.como(cenario.prof);
+        Long f = atividades.criar(cenario.secaoId, AtividadeRequest.builder().tipo("FORUM").titulo("Futuro").visivel(true)
+                .tipoForum(TipoForum.GERAL).disponivelDe(java.time.LocalDateTime.now().plusDays(1)).build()).id();
+        Sessao.como(aluno);
+        assertThrows(AcessoNegadoException.class, () -> service.listar(f));
+    }
 }
