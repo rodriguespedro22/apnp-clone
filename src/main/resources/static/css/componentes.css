@@ -14,18 +14,18 @@
 .block .card-body { padding: 1.25rem; }
 .block .card-title { font-size: 1.171875rem; font-weight: 700; margin-bottom: 1rem; }
 
-/* Ícones de atividade coloridos (Moodle 5) */
+/* Ícones de atividade (Moodle 5): o próprio glifo é colorido pela categoria ("purpose"). */
 .activityiconcontainer {
     width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    border-radius: .5rem; padding: .7rem; background: #f8f9fa; color: #fff;
+    background: transparent; border-radius: 0;
 }
-.activityiconcontainer.smaller { width: 40px; height: 40px; padding: .5rem; }
-.activityiconcontainer .icon { margin: 0; width: auto; height: auto; font-size: 1.4rem; }
-.activityiconcontainer.smaller .icon { font-size: 1.1rem; }
-.activityiconcontainer.assessment { background: #f90086; }
-.activityiconcontainer.collaboration { background: #5b40ff; }
-.activityiconcontainer.communication { background: #eb6200; }
-.activityiconcontainer.content { background: #0099ad; }
-.activityiconcontainer.interactivecontent { background: #8d3d1b; }
-.activityiconcontainer.administration { background: #da58ef; }
-.activityiconcontainer.label { background: #6a737b; }
+.activityiconcontainer.smaller { width: 32px; height: 32px; }
+.activityiconcontainer .icon { margin: 0; width: auto; height: auto; font-size: 1.75rem; }
+.activityiconcontainer.smaller .icon { font-size: 1.45rem; }
+.activityiconcontainer.assessment { color: #f90086; }
+.activityiconcontainer.collaboration { color: #5b40ff; }
+.activityiconcontainer.communication { color: #eb6200; }
+.activityiconcontainer.content { color: #0099ad; }
+.activityiconcontainer.interactivecontent { color: #8d3d1b; }
+.activityiconcontainer.administration { color: #da58ef; }
+.activityiconcontainer.label { color: #6a737b; }
