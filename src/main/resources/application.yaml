@@ -19,6 +19,12 @@ spring:
       max-request-size: 25MB
   jackson:
     time-zone: America/Sao_Paulo
+  web:
+    resources:
+      cache:
+        # O navegador revalida HTML/CSS/JS a cada carga (resposta 304 se não mudou), então atualizações aparecem na hora.
+        cachecontrol:
+          no-cache: true
 
 server:
   servlet:

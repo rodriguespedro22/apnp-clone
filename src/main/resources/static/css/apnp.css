@@ -150,6 +150,8 @@ h5, .h5 { font-size: 1.05rem; font-weight: 700; }
 .editmode-switch-form .form-check-input { width: 2.2em; height: 1.2em; margin-top: .15em; cursor: pointer; }
 
 /* ---------- Gavetas (drawers) ---------- */
+/* As gavetas fechadas ficam fora da tela à direita/esquerda; sem isto o celular ganha rolagem lateral. */
+html, body { overflow-x: clip; }
 .drawer {
     position: fixed; top: calc(var(--apnp-navbar-altura) + 1px); height: calc(100vh - var(--apnp-navbar-altura) - 1px);
     width: var(--apnp-gaveta-esq); max-width: var(--apnp-gaveta-esq); background: var(--apnp-cinza-claro);
