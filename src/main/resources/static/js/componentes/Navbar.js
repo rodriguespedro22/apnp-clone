@@ -38,8 +38,8 @@ export class Navbar {
                                     'aria-current': l.chave === this.ativo ? 'true' : null }, l.texto)))))),
                 el('div', { id: 'usernavigation', class: 'navbar-nav ms-auto h-100' },
                     this.#notificacoes(), this.#mensagens(),
-                    this.podeEditar ? this.#modoEdicao() : null,
-                    this.#menuUsuario())));
+                    this.#menuUsuario(),
+                    this.podeEditar ? this.#modoEdicao() : null)));
         return nav;
     }
 
@@ -80,15 +80,15 @@ export class Navbar {
         });
         document.body.classList.toggle('editing', ESTADO.modoEdicao);
         return el('form', { class: 'editmode-switch-form d-flex align-items-center', onsubmit: (e) => e.preventDefault() },
-            el('div', { class: 'form-check form-switch mb-0' },
-                entrada, el('label', { class: 'form-check-label', for: 'apnp-modo-edicao' }, 'Modo de edição')));
+            el('label', { class: 'me-2 mb-0', for: 'apnp-modo-edicao' }, 'Modo de edição'),
+            el('div', { class: 'form-check form-switch mb-0' }, entrada));
     }
 
     #menuUsuario() {
         const u = this.usuario;
         const botao = el('a', { href: '#', role: 'button', id: 'user-menu-toggle', 'aria-label': 'Menu do usuário', 'aria-haspopup': 'true', class: 'btn dropdown-toggle' },
             el('span', { class: 'userbutton' }, el('span', { class: 'avatars' },
-                el('span', { class: 'avatar current' }, el('span', { class: 'userinitials size-35', title: u.nomeCompleto() }, u.iniciais())))));
+                el('span', { class: 'avatar current' }, el('img', { src: '/img/avatar.svg', class: 'userpicture defaultuserpic', width: '35', height: '35', alt: '' })))));
         const sair = el('a', { href: '#', class: 'dropdown-item', role: 'menuitem' }, 'Sair');
         sair.addEventListener('click', async (e) => {
             e.preventDefault();
