@@ -35,12 +35,50 @@ export class Navbar {
                         el('ul', { role: 'menubar', class: 'nav more-nav navbar-nav' },
                             ...this.links().map((l) => el('li', { 'data-key': l.chave, class: 'nav-item', role: 'none' },
                                 el('a', { role: 'menuitem', class: `nav-link${l.chave === this.ativo ? ' active' : ''}`, href: l.href,
-                                    'aria-current': l.chave === this.ativo ? 'true' : null }, l.texto)))))),
+                                    'aria-current': l.chave === this.ativo ? 'true' : null }, l.texto))),
+                            this.#botaoMais()))),
                 el('div', { id: 'usernavigation', class: 'navbar-nav ms-auto h-100' },
                     this.#notificacoes(), this.#mensagens(),
                     this.#menuUsuario(),
                     this.podeEditar ? this.#modoEdicao() : null)));
+        this.raiz = nav;
+        // Como o "moremenu" do Boost: links que não cabem vão para o menu "Mais".
+        requestAnimationFrame(() => this.ajustarMais());
+        let t;
+        window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => this.ajustarMais(), 100); });
         return nav;
+    }
+
+    #botaoMais() {
+        const botao = el('a', { class: 'dropdown-toggle nav-link', href: '#', role: 'menuitem', 'aria-haspopup': 'true', tabindex: '-1' }, 'Mais');
+        const menu = el('ul', { class: 'dropdown-menu dropdown-menu-start', role: 'menu' });
+        new Dropdown(botao, menu);
+        return el('li', { class: 'dropdown nav-item d-none', role: 'none', 'data-region': 'morebutton' }, botao, menu);
+    }
+
+    ajustarMais() {
+        const area = this.raiz?.querySelector('.primary-navigation');
+        if (!area || getComputedStyle(area).display === 'none') return;
+        const ul = area.querySelector('ul.more-nav');
+        const mais = ul.querySelector('[data-region="morebutton"]');
+        const menu = mais.querySelector('.dropdown-menu');
+        for (const li of [...menu.children]) {
+            li.querySelector('a').className = li.dataset.classe;
+            ul.insertBefore(li, mais);
+        }
+        mais.classList.add('d-none');
+        const cabe = () => ul.scrollWidth <= area.clientWidth;
+        if (cabe()) return;
+        mais.classList.remove('d-none');
+        const itens = [...ul.querySelectorAll(':scope > li[data-key]')];
+        while (!cabe() && itens.length) {
+            const li = itens.pop();
+            const a = li.querySelector('a');
+            li.dataset.classe = a.className;
+            a.className = `dropdown-item${a.classList.contains('active') ? ' active' : ''}`;
+            menu.prepend(li);
+        }
+        mais.querySelector('.nav-link').classList.toggle('active', Boolean(menu.querySelector('.active')));
     }
 
     #notificacoes() {
