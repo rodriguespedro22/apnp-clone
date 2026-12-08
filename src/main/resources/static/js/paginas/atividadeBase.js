@@ -10,7 +10,7 @@ import { trilhaCurso } from './abasCurso.js';
  * Carrega a atividade (?id=) e o curso, e monta o cabeçalho padrão de atividade do Moodle:
  * ícone colorido + título + caixa cinza com datas e descrição.
  */
-export async function montarAtividade({ abas = null, tituloAba = null, extraTrilha = [] } = {}) {
+export async function montarAtividade({ abas = null, tituloAba = null, extraTrilha = [], layoutExtra = {}, semCabecalho = false } = {}) {
     const id = parametro('id');
     let atividade;
     let curso;
@@ -33,9 +33,10 @@ export async function montarAtividade({ abas = null, tituloAba = null, extraTril
         limitada: true,
         podeEditar: (u) => u.ehAdmin() || professor,
         classeBody: `path-mod path-mod-${atividade.modulo()} pagelayout-incourse course-${curso.id}`,
+        ...layoutExtra,
     });
     const datas = atividade.linhasDeData();
-    if (datas.length || atividade.descricaoHtml) {
+    if (!semCabecalho && (datas.length || atividade.descricaoHtml)) {
         layout.regiao.append(el('div', { class: 'activity-header', 'data-for': 'page-activity-header' },
             el('div', { 'data-region': 'activity-information', class: 'activity-information' },
                 datas.length ? el('div', { 'data-region': 'activity-dates', class: 'activity-dates' },
