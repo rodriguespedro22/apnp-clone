@@ -6,6 +6,7 @@ import br.edu.ifsul.apnp.entity.Matricula;
 import br.edu.ifsul.apnp.entity.Usuario;
 import br.edu.ifsul.apnp.entity.enums.PapelCurso;
 import br.edu.ifsul.apnp.entity.enums.PapelGlobal;
+import br.edu.ifsul.apnp.exception.AcessoNegadoException;
 import br.edu.ifsul.apnp.exception.DadosInvalidosException;
 import br.edu.ifsul.apnp.exception.RecursoNaoEncontradoException;
 import br.edu.ifsul.apnp.exception.RegraDeNegocioException;
@@ -31,6 +32,7 @@ public class UsuarioService {
     private final EnvioRepository envios;
     private final PasswordEncoder encoder;
     private final EntityManager em;
+    private final ControleAcesso acesso;
 
     @Transactional(readOnly = true)
     public List<UsuarioResponse> listar(String busca) {
@@ -82,6 +84,32 @@ public class UsuarioService {
             u.setSenhaHash(encoder.encode(r.senha()));
         }
         return UsuarioResponse.de(u);
+    }
+
+    /** O próprio usuário edita nome, e-mail, cidade e senha; papel, situação e username ficam como estão. */
+    public UsuarioResponse atualizarProprioPerfil(Long idAtual, Long id, UsuarioRequest r) {
+        if (!idAtual.equals(id)) {
+            throw new AcessoNegadoException("Você só pode editar o seu próprio perfil");
+        }
+        Usuario u = entidade(id);
+        UsuarioRequest limitado = new UsuarioRequest(u.getUsername(), r.email(), r.senha(), r.nome(), r.sobrenome(),
+                r.cidade(), u.getPapelGlobal(), u.isAtivo());
+        return atualizar(id, limitado);
+    }
+
+    /** Perfil visível para admin, para o próprio usuário e para quem compartilha algum curso com ele. */
+    @Transactional(readOnly = true)
+    public void exigirPodeVerPerfil(Long id) {
+        Usuario atual = acesso.atual();
+        if (atual.getPapelGlobal() == PapelGlobal.ADMIN || atual.getId().equals(id)) {
+            return;
+        }
+        var cursosAtual = matriculas.findByUsuarioId(atual.getId()).stream().map(m -> m.getCurso().getId()).toList();
+        boolean compartilha = matriculas.findByUsuarioId(id).stream()
+                .anyMatch(m -> cursosAtual.contains(m.getCurso().getId()));
+        if (!compartilha) {
+            throw new AcessoNegadoException("Você não pode ver este perfil");
+        }
     }
 
     public void excluir(Long id) {

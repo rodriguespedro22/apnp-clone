@@ -2,6 +2,7 @@ package br.edu.ifsul.apnp.controller;
 
 import br.edu.ifsul.apnp.dto.usuario.UsuarioRequest;
 import br.edu.ifsul.apnp.dto.usuario.UsuarioResponse;
+import br.edu.ifsul.apnp.service.ControleAcesso;
 import br.edu.ifsul.apnp.service.UsuarioService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -24,31 +25,39 @@ import org.springframework.web.bind.annotation.RestController;
 public class UsuarioController {
 
     private final UsuarioService service;
+    private final ControleAcesso acesso;
 
     @GetMapping
     public List<UsuarioResponse> listar(@RequestParam(required = false) String busca) {
+        acesso.exigirAdmin();
         return service.listar(busca);
     }
 
     @GetMapping("/{id}")
     public UsuarioResponse buscar(@PathVariable Long id) {
+        service.exigirPodeVerPerfil(id);
         return service.buscar(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UsuarioResponse criar(@Valid @RequestBody UsuarioRequest r) {
+        acesso.exigirAdmin();
         return service.criar(r);
     }
 
     @PutMapping("/{id}")
     public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest r) {
-        return service.atualizar(id, r);
+        if (acesso.ehAdmin()) {
+            return service.atualizar(id, r);
+        }
+        return service.atualizarProprioPerfil(acesso.idAtual(), id, r);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(@PathVariable Long id) {
+        acesso.exigirAdmin();
         service.excluir(id);
     }
 }
