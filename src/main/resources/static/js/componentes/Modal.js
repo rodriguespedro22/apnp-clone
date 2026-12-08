@@ -49,7 +49,7 @@ export class Modal {
      * valor, opcoes: [{valor, texto}], obrigatorio, ajuda }]. validar(dados) → mensagem de erro ou null.
      * Resolve com o objeto dos valores, ou null se cancelado.
      */
-    static formulario({ titulo, campos, botao = 'Salvar mudanças', validar = null, tamanho = '' }) {
+    static formulario({ titulo, campos, botao = 'Salvar mudanças', validar = null, tamanho = '', aoEnviar = null }) {
         let modal;
         const form = el('form', { novalidate: true });
         const alerta = el('div', { class: 'alert alert-danger d-none', role: 'alert' });
@@ -67,7 +67,17 @@ export class Modal {
                 alerta.classList.remove('d-none');
                 return;
             }
-            modal.fechar(dados);
+            if (!aoEnviar) { modal.fechar(dados); return; }
+            // Envia ao servidor com o modal aberto: se a API recusar (400/409), a mensagem aparece aqui.
+            salvar.disabled = true;
+            Promise.resolve(aoEnviar(dados))
+                .then((resultado) => modal.fechar(resultado ?? dados))
+                .catch((e) => {
+                    const campos = e?.campos ? ` ${Object.values(e.campos).join(' ')}` : '';
+                    alerta.textContent = (e?.message ?? 'Erro ao salvar') + campos;
+                    alerta.classList.remove('d-none');
+                })
+                .finally(() => { salvar.disabled = false; });
         });
         salvar.setAttribute('form', 'modal-form');
         form.id = 'modal-form';

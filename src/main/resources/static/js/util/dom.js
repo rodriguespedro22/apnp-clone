@@ -17,7 +17,8 @@ export function el(tag, atributos = {}, ...filhos) {
 function adicionar(pai, filhos) {
     for (const f of filhos.flat(Infinity)) {
         if (f === null || f === undefined || f === false) continue;
-        pai.append(f instanceof Node ? f : document.createTextNode(String(f)));
+        // Strings viram nós de texto (nunca innerHTML): proteção contra XSS.
+        pai.append(typeof f === 'object' && 'nodeType' in f ? f : document.createTextNode(String(f)));
     }
 }
 
@@ -43,10 +44,27 @@ export function parametro(nome) {
     return new URLSearchParams(window.location.search).get(nome);
 }
 
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export function escaparHtml(texto) {
+    return String(texto ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
+}
+
+/** Insere HTML confiável (descrições escritas por professores/admin) dentro de um elemento. */
+export function htmlConfiavel(alvo, texto) {
+    alvo.replaceChildren(html(texto));
+    return alvo;
+}
+
 /** Converte HTML confiável do servidor (descrições escritas por professores) em nós. */
 export function html(texto) {
     const t = document.createElement('template');
     t.innerHTML = texto ?? '';
-    t.content.querySelectorAll('script').forEach((s) => s.remove());
+    t.content.querySelectorAll('script, iframe, object, embed').forEach((s) => s.remove());
+    for (const no of t.content.querySelectorAll('*')) {
+        for (const atributo of [...no.attributes]) {
+            const nome = atributo.name.toLowerCase();
+            if (nome.startsWith('on') || (['href', 'src'].includes(nome) && /^\s*javascript:/i.test(atributo.value))) no.removeAttribute(atributo.name);
+        }
+    }
     return t.content;
 }
