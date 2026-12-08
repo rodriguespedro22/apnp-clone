@@ -1,7 +1,7 @@
 import { el, icone } from '../util/dom.js';
 import { Toast } from './Toast.js';
 
-const vazio = (v) => v === null || v === undefined || String(v).trim() === '';
+const vazio = (v) => v === null || v === undefined || (typeof v === 'string' && v.trim() === '');
 
 /** { campo: 'Obrigatório' } para cada campo obrigatório vazio (checkbox nunca conta como vazio). */
 export function errosObrigatorios(campos, dados) {
@@ -19,11 +19,14 @@ export function errosObrigatorios(campos, dados) {
  */
 export class FormularioMoodle {
     constructor(campos, { botao = 'Salvar mudanças', cancelarHref = null, aoEnviar }) {
-        this.campos = campos;
+        // Itens { secao: 'Geral' } viram cabeçalhos de grupo (fieldset do Moodle), não campos.
+        this.campos = campos.filter((c) => !c.secao);
         this.entradas = {};
         this.feedbacks = {};
         this.elemento = el('form', { class: 'mform', novalidate: true, autocomplete: 'off' });
-        for (const c of campos) this.elemento.append(this.#linha(c));
+        for (const c of campos) {
+            this.elemento.append(c.secao ? el('h3', { class: 'mform-secao' }, c.secao) : this.#linha(c));
+        }
         const salvar = el('button', { type: 'submit', class: 'btn btn-primary' }, botao);
         this.elemento.append(
             el('div', { class: 'mb-3 row fitem femptylabel' },
@@ -59,6 +62,8 @@ export class FormularioMoodle {
         } else if (c.tipo === 'select') {
             entrada = el('select', { class: 'form-select', id, name: c.nome },
                 ...(c.opcoes ?? []).map((o) => el('option', { value: o.valor, selected: String(o.valor) === String(c.valor ?? '') }, o.texto)));
+        } else if (c.tipo === 'file') {
+            entrada = el('input', { class: 'form-control', type: 'file', id, name: c.nome });
         } else if (c.tipo === 'checkbox') {
             entrada = el('input', { class: 'form-check-input', type: 'checkbox', id, name: c.nome, checked: Boolean(c.valor) });
         } else {
@@ -90,6 +95,7 @@ export class FormularioMoodle {
         for (const c of this.campos) {
             const e = this.entradas[c.nome];
             if (c.tipo === 'checkbox') dados[c.nome] = e.checked;
+            else if (c.tipo === 'file') dados[c.nome] = e.files?.[0] ?? null;
             else if (c.tipo === 'date') dados[c.nome] = e.value || null;
             else dados[c.nome] = e.value.trim();
         }

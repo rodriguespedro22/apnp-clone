@@ -1,6 +1,7 @@
 import { Layout } from '../componentes/Layout.js';
 import { ConteudoCurso } from '../componentes/ConteudoCurso.js';
 import { IndiceCurso } from '../componentes/IndiceCurso.js';
+import { EditorSecao } from '../componentes/EditorSecao.js';
 import { Estado } from '../componentes/Estado.js';
 import { api } from '../api/ApiClient.js';
 import { Curso } from '../modelos/Curso.js';
@@ -39,6 +40,8 @@ if (curso.erro) {
             Estado.erro(layout.regiao, erro.message, carregar);
         }
     }
+    // Modo de edição (Task 16): só para quem pode editar; os controles aparecem com o toggle da navbar.
+    if (layout.usuario.ehAdmin() || curso.ehProfessor()) new EditorSecao({ curso, conteudo, recarregar: carregar });
     await carregar();
     // Exposto para o modo de edição (Task 16) recarregar o conteúdo.
     window.apnpCurso = { curso, layout, conteudo, indice, carregar };
