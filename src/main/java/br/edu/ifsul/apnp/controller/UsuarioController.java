@@ -29,7 +29,7 @@ public class UsuarioController {
 
     @GetMapping
     public List<UsuarioResponse> listar(@RequestParam(required = false) String busca) {
-        acesso.exigirAdmin();
+        acesso.exigirAdminOuProfessor();
         return service.listar(busca);
     }
 

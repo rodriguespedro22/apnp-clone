@@ -81,4 +81,13 @@ public class ControleAcesso {
     public boolean ehProfessorDoCurso(Long cursoId) {
         return papelNoCurso(cursoId) == PapelCurso.PROFESSOR;
     }
+
+    /** Admin, ou quem é professor em pelo menos um curso (precisa buscar usuários para inscrever). */
+    public void exigirAdminOuProfessor() {
+        Usuario u = atual();
+        if (u.getPapelGlobal() != PapelGlobal.ADMIN
+                && matriculas.findByUsuarioIdAndPapel(u.getId(), PapelCurso.PROFESSOR).isEmpty()) {
+            throw new AcessoNegadoException("Acesso negado: apenas administradores e professores");
+        }
+    }
 }

@@ -3,8 +3,13 @@ package br.edu.ifsul.apnp.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import br.edu.ifsul.apnp.entity.Curso;
+import br.edu.ifsul.apnp.entity.Matricula;
 import br.edu.ifsul.apnp.entity.Usuario;
+import br.edu.ifsul.apnp.entity.enums.PapelCurso;
 import br.edu.ifsul.apnp.entity.enums.PapelGlobal;
+import br.edu.ifsul.apnp.repository.CursoRepository;
+import br.edu.ifsul.apnp.repository.MatriculaRepository;
 import br.edu.ifsul.apnp.support.ClienteHttp;
 import br.edu.ifsul.apnp.support.DadosTeste;
 import java.net.http.HttpResponse;
@@ -21,6 +26,8 @@ class AuthFluxoTest {
 
     @LocalServerPort int porta;
     @Autowired DadosTeste dados;
+    @Autowired CursoRepository cursos;
+    @Autowired MatriculaRepository matriculas;
     ClienteHttp cliente;
 
     @BeforeEach
@@ -92,5 +99,22 @@ class AuthFluxoTest {
         Usuario a = dados.usuario("admin", PapelGlobal.ADMIN);
         cliente.login(a.getUsername(), DadosTeste.SENHA);
         assertEquals(200, cliente.get("/api/usuarios").statusCode());
+    }
+
+    @Test
+    void professorDeAlgumCurso_buscaUsuariosParaInscrever_200() {
+        Usuario p = dados.usuario("profbusca", PapelGlobal.USUARIO);
+        Curso c = new Curso();
+        c.setNomeCompleto("Curso busca");
+        c.setNomeBreve("BUSCA_" + p.getId());
+        c.setCategoria("Campus");
+        c = cursos.save(c);
+        Matricula m = new Matricula();
+        m.setCurso(c);
+        m.setUsuario(p);
+        m.setPapel(PapelCurso.PROFESSOR);
+        matriculas.save(m);
+        cliente.login(p.getUsername(), DadosTeste.SENHA);
+        assertEquals(200, cliente.get("/api/usuarios?busca=" + p.getUsername()).statusCode());
     }
 }
